@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Research Rupee — an interactive ledger of India's R&amp;D system</title>
+<meta name="description" content="What India spends on research, who spends it, what it buys, and what a different set of choices would buy. Built on published DST, OECD, WIPO and European Commission data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap topbar-in">
+    <span class="brand">Takshashila &nbsp;·&nbsp; High-Tech Geopolitics</span>
+    <nav class="topnav">
+      <a href="#position">01 Position</a>
+      <a href="#composition">02 Composition</a>
+      <a href="#comparison">03 Comparison</a>
+      <a href="#price">04 Price</a>
+      <a href="#simulator">05 Simulator</a>
+      <a href="#allocation">06 Allocation</a>
+      <a href="#method">07 Method</a>
+    </nav>
+  </div>
+</div>
+
+<!-- ================================================================ HERO -->
+<header class="hero">
+  <div class="wrap">
+    <div class="stamp">Interactive dashboard &nbsp;·&nbsp; data to FY2025-26</div>
+    <h1>The research rupee, and <em>what it actually buys</em></h1>
+    <p class="sub">India crossed a threshold in 2023-24: private industry outspent government on research for the first time. Beneath that headline sits a second fact that changes its meaning entirely. This page sets out both, then lets the reader test what any given set of policy choices would do to the arithmetic.</p>
+
+    <div class="kpis">
+      <div class="kpi"><div class="v">0.84<small>%</small></div><div class="k">GERD as a share of GDP<br>FY2023-24</div></div>
+      <div class="kpi"><div class="v">51.8<small>%</small></div><div class="k">Private industry share<br>of national R&amp;D</div></div>
+      <div class="kpi"><div class="v">71.3<small>%</small></div><div class="k">Share of business R&amp;D<br>performed by multinationals</div></div>
+      <div class="kpi"><div class="v">354</div><div class="k">Researchers per million<br>Korea: 8,714</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- ============================================================ POSITION -->
+<section class="section" id="position">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">01</span> Position</div>
+    <h2 class="head">Spending has tripled. Intensity has barely moved.</h2>
+    <p class="lede">Gross expenditure on R&amp;D rose from <strong>₹79,356 crore in 2013-14 to ₹2.45 lakh crore in 2023-24</strong>, and the Department of Science and Technology projects ₹3.13 lakh crore for 2025-26. Measured against GDP, the same decade produced a move from 0.71% to 0.84%. The denominator grew almost as fast as the numerator, which is the central fact about Indian research finance and the reason absolute figures mislead.</p>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="t">Gross expenditure on R&amp;D</div>
+          <div class="s">₹ lakh crore, current prices · FY2010-11 to FY2025-26</div>
+        </div>
+        <div class="panel-body"><div id="c-gerd"></div>
+          <div class="legend">
+            <span><i style="background:var(--wine)"></i>Published DST benchmark</span>
+            <span><i style="background:#fff;border:1px solid var(--wine)"></i>Interpolated or projected</span>
+          </div>
+        </div>
+        <div class="panel-foot">Source: DST, <em>Research &amp; Development Statistics 2025-26</em> and <em>at a Glance 2022-23</em>. Years between published benchmarks are log-linear interpolations, marked hollow.</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="t">R&amp;D intensity</div>
+          <div class="s">GERD as a percentage of GDP</div>
+        </div>
+        <div class="panel-body"><div id="c-intensity"></div>
+          <div class="legend">
+            <span><i style="background:var(--wine)"></i>India</span>
+            <span><i style="background:var(--gold)"></i>Stated national target</span>
+          </div>
+        </div>
+        <div class="panel-foot">The dip to 0.64% in 2020-21 and the jump to 0.83% the following year partly reflect a change in survey scope, not only a change in behaviour. See <a href="#method">Method</a>.</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <div class="h">Read this before the rest</div>
+      <p>DST widened its survey frame after 2020-21 to cover multinational enterprises and firms outside the older DSIR recognition framework. Part of the sharp rise in measured private R&amp;D is therefore new coverage rather than new spending. The break is not quantified in the published tables, so no series on this page should be treated as a clean time series across 2020-21.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================= COMPOSITION -->
+<section class="section deep" id="composition">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">02</span> Composition</div>
+    <h2 class="head">Private industry now leads. Most of it is foreign-owned.</h2>
+    <p class="lede">Private industry accounted for 51.8% of national R&amp;D in 2023-24, passing government for the first time. In the same year, <strong>multinational corporations accounted for 71.3% of all business R&amp;D</strong>, up from 49.9% three years earlier. The rise in private research spending in India is, in the main, a rise in research performed in India by firms headquartered elsewhere.</p>
+    <p class="lede">This distinction matters for policy because the two cases have different consequences. Research performed by a domestic firm builds a balance sheet, a patent portfolio and a supplier network inside the Indian economy. Research performed at a captive centre of a foreign parent builds Indian skills and Indian salaries, but the resulting intellectual property, and the returns to it, sit with the parent. Both are worth having. They are not substitutes, and a single GERD figure cannot tell them apart.</p>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="t">Who funds national R&amp;D</div>
+          <div class="s">Share of GERD, per cent</div>
+        </div>
+        <div class="panel-body"><div id="c-priv"></div></div>
+        <div class="panel-foot">Source: DST via Rajya Sabha unstarred question, July 2026, and <a href="https://dst.gov.in/documents/reports">RDS 2025-26</a>. A second figure of 45.2% appears in some summaries of the same report, apparently on a narrower definition of private industry; the discrepancy is unresolved in the published material.</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="t">Who performs business R&amp;D</div>
+          <div class="s">Share of business enterprise R&amp;D, per cent</div>
+        </div>
+        <div class="panel-body"><div id="c-mnc"></div></div>
+        <div class="panel-foot">Source: DST, <em>RDS 2025-26</em>. The domestic share of business R&amp;D fell from 50.1% to 28.7% in three years even as the absolute rupee figure rose.</div>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="h">What the two charts say together</div>
+      <p>Private industry's share of GERD rose by 19.6 percentage points between 2020-21 and 2023-24. Over the same period the multinational share of business R&amp;D rose by 21.4 percentage points. On the published figures, domestic private R&amp;D grew, but it did not drive the shift. Any policy aimed at the domestic private research base should be evaluated against the domestic share, not the private share.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================== COMPARISON -->
+<section class="section" id="comparison">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">03</span> Comparison</div>
+    <h2 class="head">Two gaps, and only one of them is about money.</h2>
+    <p class="lede">India spends 0.84% of GDP on research against 2.58% in China and 4.94% in Korea. That gap is well known. The second gap is larger and less discussed: India has <strong>354 researchers per million people against 8,714 in Korea</strong>. The spending gap is roughly six-fold. The researcher gap is roughly twenty-five-fold.</p>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="t">R&amp;D intensity</div>
+          <div class="s">GERD as a percentage of GDP, latest available</div>
+        </div>
+        <div class="panel-body"><div id="c-cmp-int"></div></div>
+        <div class="panel-foot">Source: DST <em>RDS 2025-26</em> comparison table; Israel via Economic Survey 2023-24. Only figures carried in those sources are shown, rather than a fuller list assembled from mixed vintages.</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="t">Researchers per million inhabitants</div>
+          <div class="s">2020, except India (2023-24)</div>
+        </div>
+        <div class="panel-body"><div id="c-cmp-res"></div></div>
+        <div class="panel-foot">Source: DST, <a href="https://dst.gov.in/sites/default/files/Updated%20RD%20Statistics%20at%20a%20Glance%202022-23.pdf">R&amp;D Statistics at a Glance 2022-23</a>, citing OECD MSTI and UNESCO. India's own series: 110 (2000), 218 (2015), 262 (2020), 354 (2023-24).</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="t">The corporate scale problem</div>
+          <div class="s">Top 2,000 corporate R&amp;D investors, FY2024</div>
+        </div>
+        <div class="panel-body"><div id="c-corp"></div>
+          <p class="note" style="margin-top:16px">The world's 2,000 largest corporate R&amp;D investors spent €1,446 billion in 2024, about 90% of all business-funded research worldwide. The single largest, Amazon, spent €65 billion — on a conversion of ₹95 to the euro, roughly <strong style="color:var(--wine)">2.4 times India's entire national R&amp;D expenditure</strong>, public and private together.</p>
+        </div>
+        <div class="panel-foot">Source: European Commission JRC, <a href="https://iri.jrc.ec.europa.eu/scoreboard/2025-eu-industrial-rd-investment-scoreboard">2025 EU Industrial R&amp;D Investment Scoreboard</a>. Conversion rate stated, not published by the source.</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="t">Where corporate research money goes</div>
+          <div class="s">Share of top-2,000 R&amp;D by sector, FY2024</div>
+        </div>
+        <div class="panel-body"><div id="c-sect"></div>
+          <p class="note" style="margin-top:16px">Four sectors take over 80% of global corporate R&amp;D. Concentration is rising: the top five firms alone now account for about 15% of the total, double their share a decade ago.</p>
+        </div>
+        <div class="panel-foot">Source: JRC 2025 Scoreboard. India's own strengths, in pharmaceuticals, transport equipment and software services, map onto two of these four.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =============================================================== PRICE -->
+<section class="section deep" id="price">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">04</span> Price</div>
+    <h2 class="head">India raised the price of corporate research, then waited for it to rise.</h2>
+    <p class="lede">Between 2017 and 2020 the weighted deduction for in-house R&amp;D under section 35(2AB) of the Income Tax Act fell from 200% to 150% and then to 100%, which is to say it was withdrawn. The standard way to price this is the OECD's B-index, the after-tax cost to a firm of one rupee of research. On the concessional corporate rate, the implied subsidy went from <strong>50.6% to 26.9% to zero</strong>.</p>
+
+    <div class="panel" style="margin-top:32px">
+      <div class="panel-head">
+        <div class="t">Implied subsidy rate on qualifying in-house R&amp;D</div>
+        <div class="s">1 − B-index, per cent · B = (1 − w·t)/(1 − t)</div>
+      </div>
+      <div class="panel-body"><div id="c-bindex"></div></div>
+      <div class="panel-foot">Method: OECD, <a href="https://www.oecd.org/content/dam/oecd/en/publications/reports/2019/10/measuring-r-d-tax-support_6b578b94/d16e6072-en.pdf">Measuring R&amp;D Tax Support</a> (2019). Rates: 33.61% to FY2016-17, 34.94% to FY2019-20, 25.17% thereafter under section 115BAA. Regime dates from the Finance Act 2016 amendment. This is the rate facing a representative firm whose spending fully qualifies; the effective rate across all business R&amp;D is lower, which the simulator handles with a coverage setting.</div>
+    </div>
+
+    <div class="finding">
+      <div class="h">The result, and why it is easy to misread</div>
+      <p>Removing the deduction roughly doubled the after-tax user cost of qualifying research. At the long-run elasticity of about −1.0 estimated by Bloom, Griffith and Van Reenen, and assuming half of business R&amp;D faced the incentive, that implies business research roughly 30% below where it would otherwise have settled. Measured private R&amp;D nonetheless rose sharply after 2020. The two are not in conflict. The same literature puts the short-run elasticity near −0.1, so a price change of this kind takes about seven years to work half of its way through and around twenty to work most of it. The post-2020 increase was driven by multinational location decisions and by a wider survey frame, both of which are unrelated to the Indian tax price. The effect of the withdrawal has mostly not arrived yet.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== SIMULATOR -->
+<section class="section" id="simulator">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">05</span> Simulator</div>
+    <h2 class="head">What would it actually take?</h2>
+    <p class="lede">Every setting below is a published policy lever. Every response is governed by a parameter estimated in the peer-reviewed literature and named in the panel beneath it. The model is arithmetic, not a forecast: it answers what a given set of choices implies <em>if</em> the cited elasticities hold in India, which is itself an open question.</p>
+
+    <div class="sim">
+      <div class="sim-controls">
+        <div class="presets">
+          <button data-preset="statusquo">Status quo<br><span class="dim">current settings</span></button>
+          <button data-preset="restore">Restore 200%<br><span class="dim">tax lever only</span></button>
+          <button data-preset="rdi">Scale the RDI Fund<br><span class="dim">direct lever only</span></button>
+          <button data-preset="all">Push everything<br><span class="dim">all levers at once</span></button>
+        </div>
+
+        <h3>Fiscal levers</h3>
+
+        <div class="knob">
+          <div class="knob-top"><span class="knob-label">Weighted deduction, s.35(2AB)</span><span class="knob-val" id="v-weighted">100%</span></div>
+          <div class="seg" id="seg-weighted">
+            <button data-v="100" aria-pressed="true">100%</button>
+            <button data-v="150" aria-pressed="false">150%</button>
+            <button data-v="200" aria-pressed="false">200%</button>
+          </div>
+          <div class="knob-help">Implied subsidy on qualifying R&amp;D: <span id="v-subsidy">0.0%</span></div>
+        </div>
+
+        <div class="knob">
+          <div class="knob-top"><span class="knob-label">Direct support disbursed a year</span><span class="knob-val" id="v-direct">₹20,000 cr</span></div>
+          <input type="range" id="k-direct" min="0" max="100000" step="5000" value="20000">
+          <div class="knob-help">The RDI Scheme is ₹1 lakh crore over six years, with ₹20,000 crore allocated for FY2025-26. Assumed fully disbursed, ramping over three years — which is itself the heroic assumption.</div>
+        </div>
+
+        <div class="knob">
+          <div class="knob-top"><span class="knob-label">Share of support to firms under 250 staff</span><span class="knob-val" id="v-sme">25%</span></div>
+          <input type="range" id="k-sme" min="0" max="100" step="5" value="25">
+          <div class="knob-help">Sets the incrementality ratio: <span id="v-alpha">₹0.60</span> of extra research per rupee of support.</div>
+        </div>
+
+        <div class="knob">
+          <div class="knob-top"><span class="knob-label">Public R&amp;D budget growth</span><span class="knob-val" id="v-pub">9.0%</span></div>
+          <input type="range" id="k-pub" min="0" max="20" step="0.5" value="9">
+          <div class="knob-help">Nominal, per year. Applies to central, state, higher education and public sector enterprise research.</div>
+        </div>
+
+        <h3>Capacity</h3>
+
+        <div class="knob">
+          <div class="knob-top"><span class="knob-label">Growth in full-time researchers</span><span class="knob-val" id="v-res">7.0%</span></div>
+          <input type="range" id="k-res" min="0" max="18" step="0.5" value="7">
+          <div class="knob-help">From about 5 lakh FTE today. India added roughly 92 researchers per million between 2020 and 2023-24.</div>
+        </div>
+
+        <h3>Context</h3>
+
+        <div class="knob">
+          <div class="knob-top"><span class="knob-label">Nominal GDP growth</span><span class="knob-val" id="v-gdp">10.0%</span></div>
+          <input type="range" id="k-gdp" min="6" max="14" step="0.25" value="10">
+          <div class="knob-help">The denominator. A faster economy makes any intensity target harder to hit.</div>
+        </div>
+
+        <div class="knob">
+          <div class="knob-top"><span class="knob-label">Autonomous business R&amp;D growth</span><span class="knob-val" id="v-biz">12.5%</span></div>
+          <input type="range" id="k-biz" min="4" max="20" step="0.5" value="12.5">
+          <div class="knob-help">Growth that would happen anyway, chiefly through multinational centre expansion. The default reproduces DST's own FY2025-26 projection.</div>
+        </div>
+
+        <h3>Assumptions</h3>
+
+        <div class="knob">
+          <div class="knob-top"><span class="knob-label">User-cost elasticity</span><span class="knob-val" id="v-eps">−1.00</span></div>
+          <input type="range" id="k-eps" min="-1.4" max="-0.2" step="0.05" value="-1.0">
+          <div class="knob-help">−1.0 is the long-run central estimate. OECD finds −0.7 for experimental development and −0.4 for research.</div>
+        </div>
+
+        <div class="knob">
+          <div class="knob-top"><span class="knob-label">Adjustment speed</span><span class="knob-val" id="v-lambda">10%/yr</span></div>
+          <input type="range" id="k-lambda" min="4" max="35" step="1" value="10">
+          <div class="knob-help">Half-life of the response: <span id="v-halflife">6.6 years</span>.</div>
+        </div>
+
+        <div class="knob">
+          <div class="knob-top"><span class="knob-label">Coverage of the tax incentive</span><span class="knob-val" id="v-cov">50%</span></div>
+          <input type="range" id="k-cov" min="10" max="100" step="5" value="50">
+          <div class="knob-help">Share of business R&amp;D that qualifies and is claimed. Sector restrictions and DSIR approval keep this well below 100%.</div>
+        </div>
+
+        <div class="knob">
+          <div class="knob-top"><span class="knob-label">Social rate of return</span><span class="knob-val" id="v-social">55%</span></div>
+          <input type="range" id="k-social" min="20" max="90" step="5" value="55">
+          <div class="knob-help">Annual output gain per rupee of R&amp;D capital. 55% is the Bloom, Schankerman and Van Reenen estimate for US firms.</div>
+        </div>
+      </div>
+
+      <div class="sim-out">
+        <div class="readout">
+          <div><div class="v" id="o-int">0.99<small>%</small></div><div class="k">R&amp;D intensity in 2040</div><div class="d" id="o-int-d"></div></div>
+          <div><div class="v" id="o-y1">—</div><div class="k">Year intensity reaches 1%</div><div class="d" id="o-y1-d"></div></div>
+          <div><div class="v" id="o-y2">—</div><div class="k">Year intensity reaches 2%</div><div class="d" id="o-y2-d"></div></div>
+          <div><div class="v" id="o-gerd">—</div><div class="k">GERD in 2040</div><div class="d" id="o-gerd-d"></div></div>
+        </div>
+
+        <div id="c-sim"></div>
+        <div class="legend">
+          <span><i style="background:var(--wine)"></i>Your scenario</span>
+          <span><i style="background:var(--ink-32)"></i>Status quo baseline</span>
+          <span><i style="background:var(--gold)"></i>1% and 2% of GDP</span>
+        </div>
+
+        <!-- signature element -->
+        <div class="gauge">
+          <div class="gauge-head">
+            <span class="t">What binds first</span>
+            <span class="verdict" id="o-verdict">—</span>
+          </div>
+          <div class="gauge-body" id="o-bars"></div>
+        </div>
+
+        <div class="grid2" style="margin-top:22px;gap:22px">
+          <div class="panel">
+            <div class="panel-head"><div class="t">The bill</div><div class="s">Cumulative to 2040, nominal</div></div>
+            <div class="panel-body">
+              <table>
+                <tbody>
+                  <tr><td>Extra public outlay</td><td class="n" id="o-public">—</td></tr>
+                  <tr><td>Extra R&amp;D performed</td><td class="n" id="o-extra">—</td></tr>
+                  <tr><td>Extra research per rupee of support</td><td class="n" id="o-alpha">—</td></tr>
+                  <tr><td>Present value of output gain</td><td class="n" id="o-pv">—</td></tr>
+                  <tr><td>Benefit–cost ratio</td><td class="n" id="o-bcr">—</td></tr>
+                </tbody>
+              </table>
+              <p class="note">Discounted at 10% nominal. "Cost" counts all additional research resources committed, public and private, not only the budgetary outlay.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div class="t">Researchers implied</div><div class="s">FTE and per million inhabitants</div></div>
+            <div class="panel-body"><div id="c-res"></div>
+              <p class="note">Korea reached 8,714 per million; Israel 8,342. The line shows what the scenario's researcher growth setting delivers, not what the spending would require.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="callout">
+      <div class="h">A result worth sitting with</div>
+      <p id="stubborn">Four results survive most reasonable settings. <strong>One:</strong> on current trends India reaches roughly 1% of GDP around 2040 and stops there, because the denominator grows nearly as fast as the numerator. <strong>Two:</strong> restoring the 200% deduction on its own does not carry intensity past 1% until about 2033, because the tax price works through a twenty-year adjustment. <strong>Three:</strong> scaling the RDI Scheme reaches the same mark within two or three years, so the two instruments are not substitutes for a government working to a plan period. <strong>Four:</strong> pushing every lever at once reaches about 1.4% by 2040, and pushing them past that point does not fail for want of money. It fails because ₹1 lakh crore a year cannot be disbursed into a research base this size, and because researchers cannot be trained fast enough to spend it. The 2% figure in DST's own recommendations is a workforce target wearing a budget target's clothes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================== ALLOCATION -->
+<section class="section deep" id="allocation">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">06</span> Allocation</div>
+    <h2 class="head">The cheapest available gain is a reallocation, not an increase.</h2>
+    <p class="lede">The OECD's cross-country firm-level work finds that the same rupee of R&amp;D support does very different amounts of work depending on who receives it. A euro of support generates over €1.40 of research at firms with fewer than 50 employees, about €1.00 at firms of 50 to 249, and roughly €0.40 at firms of 250 and above. Support to large firms substitutes for spending they would have undertaken anyway; support to small firms relieves a financing constraint.</p>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-head"><div class="t">Additional R&amp;D per unit of support</div><div class="s">Gross incrementality ratio, by firm size</div></div>
+        <div class="panel-body"><div id="c-incr"></div></div>
+        <div class="panel-foot">Source: <a href="https://cepr.org/voxeu/columns/effectiveness-rd-tax-incentives-oecd-economies">Appelt, Galindo-Rueda and González Cabral</a>, and OECD <a href="https://one.oecd.org/document/DSTI/CIIE/STP(2022)3/FINAL/en/pdf">DSTI/CIIE/STP(2022)3</a>. These are OECD estimates; no equivalent Indian estimate exists in the public literature.</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="t">Private and social returns</div><div class="s">Annual return on R&amp;D capital, per cent</div></div>
+        <div class="panel-body"><div id="c-returns"></div>
+          <p class="note" style="margin-top:14px">The wedge between the two is the case for public support. Lucking, Bloom and Van Reenen find the ratio of social to private returns has widened from about three to about four, so the gap that justifies subsidy has grown rather than closed.</p>
+        </div>
+        <div class="panel-foot">Sources: Bloom, Schankerman and Van Reenen (2013); Jones and Summers (2022); Fieldhouse and Mertens, <a href="https://www.nber.org/system/files/working_papers/w33780/w33780.pdf">NBER w33780</a>. All are US estimates.</div>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="h">Three implications for Indian policy</div>
+      <p><strong>One.</strong> Section 35(2AB) as it stood was available only to companies, mainly larger ones with DSIR-approved facilities, which is the segment where the incrementality evidence is weakest. Restoring it unchanged would buy the least additional research per rupee forgone. A restored deduction with a small-firm loading, or refundability for loss-making firms, would buy more.</p>
+      <p><strong>Two.</strong> Direct support acts within two or three years. Tax price acts over two decades. A government that wants movement inside one plan period should weight the RDI Scheme over the deduction, and should expect the tax lever to pay off long after the ministers who pull it have left office.</p>
+      <p><strong>Three.</strong> If 71% of business R&amp;D is performed by multinationals, an incentive that is neutral between domestic and foreign performers will mostly subsidise the foreign ones. Whether that is the intended result is a policy question, not a technical one, but it should be answered deliberately rather than by default.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== METHOD -->
+<section class="section" id="method">
+  <div class="wrap">
+    <div class="eyebrow"><span class="num">07</span> Method and limits</div>
+    <h2 class="head">What this model can and cannot support.</h2>
+
+    <div class="grid3">
+      <div>
+        <p><strong>Construction.</strong> Nominal GDP, government R&amp;D and an autonomous business R&amp;D trend each grow at set rates. The tax regime shifts the B-index, which shifts long-run business R&amp;D through a user-cost elasticity, approached by geometric partial adjustment. Direct support adds research at the firm-size-weighted incrementality ratio, ramped to full disbursement over three years. The R&amp;D capital stock follows a perpetual inventory with 15% depreciation and a one-year build lag. Output gains are the social rate of return applied to the additional stock.</p>
+      </div>
+      <div>
+        <p><strong>Calibration.</strong> The baseline reproduces DST's own published projections for FY2024-25 and FY2025-26 to within about two basis points of GDP without being fitted to them. Implied nominal GDP is taken from DST's own GERD-to-ratio arithmetic rather than from a separate national accounts series, so the intensity figures are internally consistent with the source.</p>
+      </div>
+      <div>
+        <p><strong>Limits.</strong> Every behavioural parameter comes from OECD or United States evidence. None has been estimated on Indian data, and there is no reason to assume the elasticities transfer. The 2020-21 survey break is not corrected because the published tables do not quantify it. Interpolated years are marked. The model has no sector detail, no general equilibrium, and no feedback from research output back to GDP.</p>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Parameter</th><th>Default</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td>User-cost elasticity of business R&amp;D, long run</td><td class="n">−1.0</td><td>Bloom, Griffith and Van Reenen (2002)</td></tr>
+          <tr><td>Same, short run</td><td class="n">−0.1</td><td>as above; reproduced by λ = 0.10</td></tr>
+          <tr><td>Incrementality, firms under 50 staff</td><td class="n">1.4</td><td>OECD micro-aggregated estimates</td></tr>
+          <tr><td>Incrementality, firms 50–249</td><td class="n">1.0</td><td>OECD</td></tr>
+          <tr><td>Incrementality, firms 250 and above</td><td class="n">0.4</td><td>OECD</td></tr>
+          <tr><td>R&amp;D capital depreciation</td><td class="n">15%</td><td>Standard OECD and BEA convention</td></tr>
+          <tr><td>Social rate of return to R&amp;D</td><td class="n">55%</td><td>Bloom, Schankerman and Van Reenen (2013)</td></tr>
+          <tr><td>Social-to-private return ratio</td><td class="n">≈4</td><td>Lucking, Bloom and Van Reenen (2018)</td></tr>
+          <tr><td>Corporate tax rate for the B-index</td><td class="n">25.17%</td><td>Section 115BAA with surcharge and cess</td></tr>
+          <tr><td>Discount rate for present values</td><td class="n">10% nominal</td><td>Stated assumption</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <div class="h">Three things this page deliberately does not do</div>
+      <p>It does not assemble a large cross-country intensity table from mixed vintages, because the comparability problems would swamp the added information. It does not report an Indian estimate of the user-cost elasticity, because none exists in the public literature and inventing one would be worse than admitting the gap. It does not claim any of the co-movements shown here are causal.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h4>The Research Rupee</h4>
+        <p>An interactive ledger of India's research and development system, built for the High-Tech Geopolitics Programme at the Takshashila Institution, Bengaluru.</p>
+        <p style="margin-top:14px">Everything on this page runs in the browser. There is no server, no analytics and no tracking. The full model is about 200 lines of readable JavaScript in <span class="mono">assets/js/model.js</span>.</p>
+      </div>
+      <div>
+        <h4>Primary sources</h4>
+        <ul>
+          <li><a href="https://dst.gov.in/documents/reports">DST, R&amp;D Statistics 2025-26</a></li>
+          <li><a href="https://dst.gov.in/sites/default/files/Updated%20RD%20Statistics%20at%20a%20Glance%202022-23.pdf">DST, R&amp;D Statistics at a Glance 2022-23</a></li>
+          <li><a href="https://iri.jrc.ec.europa.eu/scoreboard/2025-eu-industrial-rd-investment-scoreboard">JRC, 2025 EU Industrial R&amp;D Scoreboard</a></li>
+          <li><a href="https://www.wipo.int/edocs/pubdocs/en/wipo-pub-941-2024-en-world-intellectual-property-indicators-2024.pdf">WIPO, World IP Indicators 2024</a></li>
+          <li><a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2204761&amp;reg=48&amp;lang=2">DST Year Ender 2025</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Method literature</h4>
+        <ul>
+          <li><a href="https://www.oecd.org/content/dam/oecd/en/publications/reports/2019/10/measuring-r-d-tax-support_6b578b94/d16e6072-en.pdf">OECD, Measuring R&amp;D Tax Support</a></li>
+          <li><a href="https://one.oecd.org/document/DSTI/CIIE/STP(2022)3/FINAL/en/pdf">OECD, The Impact of R&amp;D Tax Incentives</a></li>
+          <li><a href="https://cepr.org/voxeu/columns/effectiveness-rd-tax-incentives-oecd-economies">Appelt et al., Effectiveness of R&amp;D tax incentives</a></li>
+          <li><a href="https://www.nber.org/system/files/working_papers/w33780/w33780.pdf">Fieldhouse &amp; Mertens, Social Returns to Public R&amp;D</a></li>
+          <li><a href="https://www.nber.org/papers/w24622">Lucking, Bloom &amp; Van Reenen, Have R&amp;D Spillovers Changed?</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-rule">
+      Figures current to the Department of Science and Technology's Research &amp; Development Statistics 2025-26.
+      Behavioural parameters are drawn from OECD and United States evidence and have not been estimated on Indian data.
+      Nothing here is a forecast. Corrections and replication requests are welcome.
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/model.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
