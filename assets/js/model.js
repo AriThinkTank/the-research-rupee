@@ -15,7 +15,9 @@
    LEVERS (what policy can move)
      Tax price of R&D   B-index = (1 − w·t − c)/(1 − t). Business R&D moves
                         towards (B/B0)^ε with partial adjustment λ a year.
-     RDI deployment     rupees actually disbursed × additionality α
+     RDI deployment     rupees actually disbursed × additionality α. Lending is
+                        capped by the fund (₹1 lakh crore corpus); loans are
+                        repaid over ~10 years and the repayments are relent.
      Participation      entry rate of listed firms that do no R&D today
      Talent             researcher growth; spending above what researchers
                         can absorb partly leaks into higher salaries
@@ -48,7 +50,8 @@ const DEFAULTS = {
   credit: 0,          // refundable credit, % of qualifying R&D
   lossShare: 30,      // share of business R&D in firms without taxable profit, %
   eps: -1.0,          // long-run user-cost elasticity
-  rdi: 20000,         // RDI money allocated a year, Rs crore
+  rdi: 20000,         // RDI money budgeted a year, Rs crore (2026-27: 20,000)
+  corpus: 100000,     // total RDI fund, Rs crore (₹1 lakh crore); lending cannot exceed what is not out on loan
   deploy: 40,         // share of allocation actually disbursed, %
   alpha: 0.6,         // extra business R&D per rupee disbursed
   entry: 1.0,         // participation multiplier (1 = today's entry rate)
@@ -115,7 +118,7 @@ function simulate(p, opts = {}) {
 
   const rows = [];
   let gdp = gdp0, pub = pub0, other = other0, res = res0, K = gerd0 / (0.15 + 0.10);
-  let m = 1, gdpShock = 0, fiscalCum = 0, rdiCum = 0;
+  let m = 1, gdpShock = 0, fiscalCum = 0, rdiCum = 0, rdiOut = 0;
 
   const baseEntry = 0.03;     // FY21–25: about 18 of ~600 non-spenders started each year
   const exitRate = 0.01;
@@ -155,9 +158,13 @@ function simulate(p, opts = {}) {
     }
 
     const listed = firms.reduce((a, f) => a + f.v, 0);
-    // RDI: disbursement ramps over three years
+    // RDI: a revolving fund. Disbursement ramps up over three years, and can never
+    // exceed what is left of the corpus once loans outstanding are counted.
+    // Loans are repaid at 10% of the outstanding book a year; repayments can be lent again.
     const ramp = t === 0 ? 0 : Math.min(1, t / 3);
-    const disb = p.rdi * (p.deploy / 100) * ramp * Math.pow(1.05, t);
+    rdiOut *= 0.9;
+    const disb = Math.max(0, Math.min(p.rdi * (p.deploy / 100) * ramp, p.corpus - rdiOut));
+    rdiOut += disb;
     const rdiInduced = p.alpha * disb;
     rdiCum += disb;
 
@@ -251,7 +258,7 @@ function readRun(p, res, mc) {
   if (last.bizShare < 65) recs.push({ k: "e", t: "Broaden business participation", why: `Business share ends at ${last.bizShare.toFixed(0)}%. Public money alone cannot carry intensity: every 1 point of GDP needs about four of business R&D in peer economies.` });
   if (last.top10 > 50) recs.push({ k: "e", t: "Bring mid-sized firms in", why: `The top ten still hold ${last.top10.toFixed(0)}% of listed R&D. National intensity hangs on a few balance sheets and one automobile group.` });
   if (res.Bnew > 0.95) recs.push({ k: "tax", t: "Restore a price signal for R&D", why: `The B-index is ${res.Bnew.toFixed(2)} — a rupee of R&D costs a firm almost a full rupee. A refundable credit reaches loss-making and young firms; a deduction does not.` });
-  if (p.deploy < 60) recs.push({ k: "rdi", t: "Deploy the RDI corpus, not just allocate it", why: `Only ${p.deploy}% of the allocation reaches firms each year in this run. Undisbursed money induces nothing.` });
+  if (p.deploy < 60) recs.push({ k: "rdi", t: "Deploy the RDI corpus, not just allocate it", why: `Only ${p.deploy}% of the yearly budget reaches firms in this run. Of the ₹1 lakh crore fund, money that is not lent adds no research.` });
   if (last.leak > 3) recs.push({ k: "talent", t: "Grow researchers with the money", why: `${last.leak.toFixed(0)}% of spending leaks into wages by FY47. Raise researcher growth above ${p.gRes}% a year — India has 354 per million against Korea's 8,714.` });
   recs.push({ k: "a-c", t: "Measure it properly", why: "A standard R&D definition, a common template (revenue, capital, total, % of sales) and a separate P&L line — none of these simulations can be checked against reality without them." });
   recs.push({ k: "f", t: "Build a national corporate R&D portal", why: "So that the next run of this model starts from filed numbers, firm by firm, rather than from a PDF annexure." });

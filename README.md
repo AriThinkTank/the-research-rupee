@@ -49,7 +49,7 @@ Push to GitHub, then **Settings → Pages → Deploy from a branch → `main` / 
    `[m-cap rank, name, sector index, FY-4 … FY0]`) and update the `CORP` block in
    `data.js`. Tab 03 and the Lab's agent layer redraw from the new data.
 3. **New country data.** Edit `COUNTRIES` and `COUNTRY_PATHS`.
-4. **New budget or scheme.** Edit `PROGRAMMES` and the `rdi` default in `model.js`.
+4. **New budget or scheme.** Edit `PROGRAMMES` and the `rdi` (yearly budget) and `corpus` (fund size) defaults in `model.js`.
 5. Change `VINTAGE` at the top of `data.js`. Every source added to `SRC` appears
    on the Method tab automatically.
 
@@ -63,7 +63,7 @@ Push to GitHub, then **Settings → Pages → Deploy from a branch → `main` / 
   listed firms, growing at its own rate.
 - **Tax price**: B-index `(1 − w·t − c)/(1 − t)` for profitable firms; `1 − c`
   for loss-makers. R&D moves towards `(B/B₀)^ε` with 20% annual adjustment.
-- **RDI Scheme**: allocation × share disbursed × additionality α.
+- **RDI fund**: a ₹1 lakh crore revolving fund. Yearly budget × share disbursed is lent until loans outstanding reach the fund size; about 10% of the loan book is repaid each year and can be lent again; each rupee lent adds α of business R&D.
 - **Talent**: real spend per researcher can rise 3% a year; 60% of any excess
   bids up pay ("effective" intensity).
 - **Ideas loop** (optional): knowledge capital above baseline lifts GDP growth.

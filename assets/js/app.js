@@ -584,7 +584,8 @@ const LEVERS = [
     { k: "lossShare", n: "Business R&D in loss-making firms", min: 10, max: 50, step: 5, u: "%", d: "These firms cannot use a deduction." },
     { k: "eps", n: "Responsiveness (elasticity)", min: -1.5, max: -0.2, step: 0.1, u: "", d: "How much R&D rises when its after-tax price falls 1%." } ] },
   { g: "RDI Scheme", items: [
-    { k: "rdi", n: "Allocation a year", min: 0, max: 50000, step: 2500, u: "cr", d: "Budget 2026-27: ₹20,000 cr." },
+    { k: "corpus", n: "Size of the fund", min: 0, max: 300000, step: 25000, u: "cr", d: "The RDI fund is ₹1 lakh crore. Lending stops when this much is out on loan; repayments (about 10% of the loan book a year) can be lent again." },
+    { k: "rdi", n: "Budgeted a year", min: 0, max: 50000, step: 2500, u: "cr", d: "Budget 2026-27 allocated ₹20,000 cr of the ₹1 lakh crore fund for the year; ₹3,000 cr had been released by December 2026." },
     { k: "deploy", n: "Share actually disbursed", min: 0, max: 100, step: 5, u: "%", d: "Allocated money that never reaches firms induces nothing." },
     { k: "alpha", n: "Extra R&D per ₹ disbursed", min: 0.2, max: 1.5, step: 0.1, u: "×", d: "Additionality. Loans crowd in less than grants." } ] },
   { g: "Talent", items: [
