@@ -1,244 +1,151 @@
 /* ==========================================================================
-   CHARTS — dependency-free SVG drawing in the Takshashila hairline idiom.
-   No CDN, no build step. Everything scales through viewBox.
+   CHARTS — a small dependency-free SVG plotting kit.
+   new Plot(el, {w, h, x:[min,max], y:[min,max], m:{t,r,b,l}})
+   then .axes(), .line(), .area(), .band(), .dots(), .hline(), .vline(), .text()
    ========================================================================== */
 
 const NS = "http://www.w3.org/2000/svg";
-const el = (n, a = {}) => {
-  const e = document.createElementNS(NS, n);
-  for (const k in a) e.setAttribute(k, a[k]);
+function S(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) if (attrs[k] !== undefined && attrs[k] !== null) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
   return e;
+}
+function H(tag, attrs = {}, html) {
+  const e = document.createElement(tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+const fmt = {
+  cr: v => Math.abs(v) >= 1e5 ? "₹" + (v / 1e5).toFixed(2) + " lakh cr" : "₹" + Math.round(v).toLocaleString("en-IN") + " cr",
+  crShort: v => Math.abs(v) >= 1e5 ? "₹" + (v / 1e5).toFixed(1) + "L cr" : "₹" + Math.round(v / 1000).toLocaleString("en-IN") + "k cr",
+  pct: (v, d = 1) => v.toFixed(d) + "%",
+  int: v => Math.round(v).toLocaleString("en-IN"),
+  fy: y => "FY" + String((y + 1) % 100).padStart(2, "0")
 };
-const HAIR = "rgba(23,20,19,0.16)";
-const FAINT = "rgba(23,20,19,0.08)";
-const INK50 = "rgba(23,20,19,0.50)";
 
-/* Chart width tracks the container so the SVG scale factor stays near 1
-   and label sizes survive on a phone. Falls back when clientWidth is 0. */
-function cw(host, fallback) {
-  const w = host && host.clientWidth ? host.clientWidth : fallback;
-  return Math.max(280, Math.round(w));
-}
-
-function frame(host, w, h) {
-  host.innerHTML = "";
-  const s = el("svg", {
-    viewBox: `0 0 ${w} ${h}`, class: "chart",
-    preserveAspectRatio: "xMidYMid meet", role: "img"
-  });
-  host.appendChild(s);
-  return s;
-}
-
-function txt(s, x, y, str, o = {}) {
-  const t = el("text", {
-    x, y, fill: o.fill || INK50,
-    "font-family": o.mono === false ? "Inter, sans-serif" : "Roboto Mono, monospace",
-    "font-size": o.size || 10,
-    "text-anchor": o.anchor || "start",
-    "letter-spacing": o.ls || "0.04em"
-  });
-  t.textContent = str;
-  s.appendChild(t);
-  return t;
-}
-
-function niceMax(v, steps = 4) {
-  if (v <= 0) return 1;
-  const raw = v / steps;
-  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
-  const norm = raw / mag;
-  const step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10) * mag;
-  return step * steps;
-}
-
-/* ------------------------------------------------------------------ LINE */
-/* series: [{name, color, values:[{x,y}], dash}]  x is numeric (a year)   */
-
-function lineChart(host, opt) {
-  const w = opt.w || 640, h = opt.h || 300;
-  const m = { t: 14, r: 14, b: 30, l: 44, ...(opt.margin || {}) };
-  const s = frame(host, w, h);
-  const iw = w - m.l - m.r, ih = h - m.t - m.b;
-
-  const all = opt.series.flatMap(d => d.values);
-  const xs = all.map(p => p.x), ys = all.map(p => p.y);
-  const x0 = opt.xMin ?? Math.min(...xs), x1 = opt.xMax ?? Math.max(...xs);
-  const y0 = opt.yMin ?? 0;
-  const y1 = opt.yMax ?? niceMax(Math.max(...ys) * 1.02);
-
-  const X = v => m.l + (v - x0) / (x1 - x0 || 1) * iw;
-  const Y = v => m.t + ih - (v - y0) / (y1 - y0 || 1) * ih;
-
-  const steps = opt.ySteps || 4;
-  for (let i = 0; i <= steps; i++) {
-    const v = y0 + (y1 - y0) * i / steps, y = Y(v);
-    s.appendChild(el("line", { x1: m.l, x2: w - m.r, y1: y, y2: y, stroke: i === 0 ? HAIR : FAINT, "stroke-width": 1 }));
-    txt(s, m.l - 8, y + 3.5, (opt.yFmt || (n => n))(v), { anchor: "end", size: 9.5 });
+class Plot {
+  constructor(el, o) {
+    this.el = typeof el === "string" ? document.querySelector(el) : el;
+    this.el.innerHTML = "";
+    this.w = o.w || 720; this.h = o.h || 380;
+    this.m = Object.assign({ t: 24, r: 24, b: 44, l: 56 }, o.m || {});
+    this.xd = o.x; this.yd = o.y;
+    this.xlog = !!o.xlog; this.ylog = !!o.ylog;
+    this.svg = S("svg", { viewBox: `0 0 ${this.w} ${this.h}`, class: "plot", role: "img", "aria-label": o.label || "chart" }, this.el);
+    this.g = S("g", {}, this.svg);
+    this.tip = null;
   }
-
-  (opt.xTicks || []).forEach(tk => {
-    txt(s, X(tk.x), h - 10, tk.label, { anchor: "middle", size: 9.5 });
-    s.appendChild(el("line", { x1: X(tk.x), x2: X(tk.x), y1: m.t, y2: m.t + ih, stroke: FAINT }));
-  });
-
-  (opt.bands || []).forEach(b => {
-    s.appendChild(el("rect", {
-      x: X(b.from), y: m.t, width: Math.max(0, X(b.to) - X(b.from)), height: ih,
-      fill: b.fill || "rgba(241,162,34,0.10)"
-    }));
-    if (b.label) txt(s, X(b.from) + 5, m.t + 12, b.label, { size: 9, fill: "rgba(23,20,19,0.45)" });
-  });
-
-  (opt.rules || []).forEach(r => {
-    s.appendChild(el("line", {
-      x1: m.l, x2: w - m.r, y1: Y(r.y), y2: Y(r.y),
-      stroke: r.color || "var(--ink-32)", "stroke-width": 1, "stroke-dasharray": "3 3"
-    }));
-    if (r.label) txt(s, w - m.r - 3, Y(r.y) - 5, r.label, { anchor: "end", size: 9, fill: r.color || INK50 });
-  });
-
-  opt.series.forEach(sr => {
-    const pts = sr.values.filter(p => p.y != null);
-    if (!pts.length) return;
-    if (sr.area) {
-      const d = `M${X(pts[0].x)},${Y(y0)}` + pts.map(p => `L${X(p.x)},${Y(p.y)}`).join("") + `L${X(pts.at(-1).x)},${Y(y0)}Z`;
-      s.appendChild(el("path", { d, fill: sr.area, stroke: "none" }));
-    }
-    const d = pts.map((p, i) => `${i ? "L" : "M"}${X(p.x)},${Y(p.y)}`).join("");
-    s.appendChild(el("path", {
-      d, fill: "none", stroke: sr.color, "stroke-width": sr.width || 1.75,
-      "stroke-dasharray": sr.dash || "none", "stroke-linejoin": "round"
-    }));
-    if (sr.dots) pts.forEach(p => {
-      if (p.hollow) {
-        s.appendChild(el("circle", { cx: X(p.x), cy: Y(p.y), r: 2.6, fill: "#fff", stroke: sr.color, "stroke-width": 1.3 }));
-      } else {
-        s.appendChild(el("circle", { cx: X(p.x), cy: Y(p.y), r: 2.6, fill: sr.color }));
-      }
+  X(v) { const [a, b] = this.xd; const f = this.xlog ? (Math.log(v) - Math.log(a)) / (Math.log(b) - Math.log(a)) : (v - a) / (b - a); return this.m.l + f * (this.w - this.m.l - this.m.r); }
+  Y(v) { const [a, b] = this.yd; const f = this.ylog ? (Math.log(v) - Math.log(a)) / (Math.log(b) - Math.log(a)) : (v - a) / (b - a); return this.h - this.m.b - f * (this.h - this.m.t - this.m.b); }
+  axes(o = {}) {
+    const g = S("g", { class: "axes" }, this.g);
+    const yt = o.yticks || ticks(this.yd[0], this.yd[1], 5);
+    yt.forEach(v => {
+      S("line", { x1: this.m.l, x2: this.w - this.m.r, y1: this.Y(v), y2: this.Y(v), class: v === 0 ? "zero" : "grid" }, g);
+      const t = S("text", { x: this.m.l - 10, y: this.Y(v) + 4, "text-anchor": "end", class: "tick" }, g);
+      t.textContent = (o.yfmt || (x => x))(v);
     });
-    if (sr.endLabel) {
-      const p = pts.at(-1);
-      txt(s, X(p.x) + 6, Y(p.y) + 3.5, sr.endLabel, { size: 9.5, fill: sr.color });
-    }
-  });
-
-  (opt.marks || []).forEach(mk => {
-    s.appendChild(el("circle", { cx: X(mk.x), cy: Y(mk.y), r: 3.4, fill: "#fff", stroke: mk.color || "var(--ink)", "stroke-width": 1.4 }));
-    if (mk.label) txt(s, X(mk.x), Y(mk.y) - 10, mk.label, { anchor: "middle", size: 9, fill: mk.color || INK50 });
-  });
-
-  return s;
-}
-
-/* ------------------------------------------------------- HORIZONTAL BARS */
-
-function barChart(host, opt) {
-  const items = opt.items;
-  const rowH = opt.rowH || 30, w = opt.w || 620;
-  let labelW = opt.labelW || 128;
-  const valW = opt.valW || 54;
-  if (w < 460) labelW = Math.min(labelW, Math.round(w * 0.36));
-  const h = items.length * rowH + 12;
-  const s = frame(host, w, h);
-  const iw = w - labelW - valW - 12;
-  const max = opt.max || niceMax(Math.max(...items.map(d => d.v)));
-
-  items.forEach((d, i) => {
-    const y = i * rowH + 6;
-    const bw = Math.max(1, d.v / max * iw);
-    txt(s, labelW - 10, y + rowH / 2 + 3, d.c || d.size || d.s, {
-      anchor: "end", size: 10.5, fill: d.self ? "var(--wine)" : "rgba(23,20,19,0.70)"
+    const xt = o.xticks || ticks(this.xd[0], this.xd[1], 6);
+    xt.forEach(v => {
+      S("line", { x1: this.X(v), x2: this.X(v), y1: this.h - this.m.b, y2: this.h - this.m.b + 5, class: "tickmark" }, g);
+      const t = S("text", { x: this.X(v), y: this.h - this.m.b + 22, "text-anchor": "middle", class: "tick" }, g);
+      t.textContent = (o.xfmt || (x => x))(v);
     });
-    s.appendChild(el("rect", { x: labelW, y: y + 5, width: iw, height: rowH - 16, fill: "rgba(23,20,19,0.035)" }));
-    s.appendChild(el("rect", {
-      x: labelW, y: y + 5, width: bw, height: rowH - 16,
-      fill: d.self ? "var(--wine)" : (d.color || "var(--cat-5)")
-    }));
-    txt(s, labelW + bw + 7, y + rowH / 2 + 3, (opt.fmt || (n => n))(d.v), {
-      size: 10.5, fill: d.self ? "var(--wine)" : "rgba(23,20,19,0.70)"
-    });
-  });
-  return s;
-}
-
-/* -------------------------------------------------------- STACKED SPLITS */
-/* rows: [{name, parts:[{v,color,label}]}] — one horizontal 100% bar each  */
-
-function splitBars(host, opt) {
-  const rows = opt.rows, w = opt.w || 620;
-  const rowH = opt.rowH || 54;
-  const s = frame(host, w, rows.length * rowH + 6);
-  const labelW = w < 460 ? Math.round(w * 0.18) : (opt.labelW || 78);
-  const iw = w - labelW - 8;
-
-  rows.forEach((r, i) => {
-    const yTop = i * rowH + 4;
-    txt(s, 0, yTop + 12, r.name, { size: 10.5, fill: "rgba(23,20,19,0.70)" });
-    let x = labelW;
-    const tot = r.parts.reduce((a, p) => a + p.v, 0);
-    r.parts.forEach(p => {
-      const pw = p.v / tot * iw;
-      s.appendChild(el("rect", { x, y: yTop, width: pw, height: 26, fill: p.color }));
-      if (pw > 42) {
-        txt(s, x + 7, yTop + 17, p.v.toFixed(1) + "%", { size: 10.5, fill: p.dark ? "rgba(23,20,19,0.8)" : "#fff" });
-      }
-      x += pw;
-    });
-    let lx = labelW;
-    r.parts.forEach(p => {
-      const pw = p.v / tot * iw;
-      if (pw > 60) txt(s, lx + 7, yTop + 39, p.label, { size: 9, fill: "rgba(23,20,19,0.5)" });
-      lx += pw;
-    });
-  });
-  return s;
-}
-
-/* ------------------------------------------------------------ STEP CHART */
-
-function stepChart(host, opt) {
-  const w = opt.w || 620, h = opt.h || 210;
-  const m = { t: 16, r: 16, b: 30, l: 46 };
-  const s = frame(host, w, h);
-  const iw = w - m.l - m.r, ih = h - m.t - m.b;
-  const x0 = opt.xMin, x1 = opt.xMax;
-  const y1 = opt.yMax;
-  const X = v => m.l + (v - x0) / (x1 - x0) * iw;
-  const Y = v => m.t + ih - v / y1 * ih;
-
-  for (let i = 0; i <= 4; i++) {
-    const v = y1 * i / 4, y = Y(v);
-    s.appendChild(el("line", { x1: m.l, x2: w - m.r, y1: y, y2: y, stroke: i === 0 ? HAIR : FAINT }));
-    txt(s, m.l - 8, y + 3.5, (opt.yFmt || (n => n))(v), { anchor: "end", size: 9.5 });
+    S("line", { x1: this.m.l, x2: this.w - this.m.r, y1: this.h - this.m.b, y2: this.h - this.m.b, class: "baseline" }, g);
+    if (o.ylabel) { const t = S("text", { x: this.m.l, y: this.m.t - 10, class: "axlabel" }, g); t.textContent = o.ylabel; }
+    if (o.xlabel) { const t = S("text", { x: this.w - this.m.r, y: this.h - 6, "text-anchor": "end", class: "axlabel" }, g); t.textContent = o.xlabel; }
+    return this;
   }
-  (opt.xTicks || []).forEach(t => txt(s, X(t), h - 10, "'" + String(t).slice(2), { anchor: "middle", size: 9.5 }));
-
-  opt.steps.forEach(st => {
-    const xa = X(st.from), xb = X(st.to + 1), y = Y(st.v);
-    s.appendChild(el("rect", { x: xa, y, width: xb - xa, height: m.t + ih - y, fill: st.fill || "rgba(98,13,60,0.10)" }));
-    s.appendChild(el("line", { x1: xa, x2: xb, y1: y, y2: y, stroke: "var(--wine)", "stroke-width": 2 }));
-    txt(s, xa + 5, y - 7, st.label, { size: 9.5, fill: "var(--wine)" });
-  });
-  return s;
+  path(pts) { return pts.map((p, i) => (i ? "L" : "M") + this.X(p[0]).toFixed(1) + "," + this.Y(p[1]).toFixed(1)).join(""); }
+  line(pts, o = {}) {
+    const p = S("path", { d: this.path(pts), class: "ln " + (o.cls || ""), stroke: o.color || "var(--wine)", "stroke-width": o.width || 3, "stroke-dasharray": o.dash, fill: "none" }, this.g);
+    if (o.animate) { const L = p.getTotalLength ? p.getTotalLength() : 1000; p.style.strokeDasharray = L; p.style.strokeDashoffset = L; requestAnimationFrame(() => { p.style.transition = `stroke-dashoffset ${o.animate}ms ease`; p.style.strokeDashoffset = 0; }); }
+    return p;
+  }
+  area(pts, base = 0, o = {}) {
+    const d = this.path(pts) + `L${this.X(pts.at(-1)[0])},${this.Y(base)}L${this.X(pts[0][0])},${this.Y(base)}Z`;
+    return S("path", { d, fill: o.color || "var(--wine)", opacity: o.opacity ?? 0.12, class: o.cls }, this.g);
+  }
+  band(pts, o = {}) { // pts: [x, lo, hi]
+    const up = pts.map(p => [p[0], p[2]]), dn = pts.map(p => [p[0], p[1]]).reverse();
+    return S("path", { d: this.path(up) + dn.map(p => "L" + this.X(p[0]) + "," + this.Y(p[1])).join("") + "Z", fill: o.color || "var(--wine)", opacity: o.opacity ?? 0.15 }, this.g);
+  }
+  dots(pts, o = {}) {
+    const g = S("g", {}, this.g);
+    pts.forEach((p, i) => {
+      const hollow = o.hollow && o.hollow(i);
+      const c = S("circle", { cx: this.X(p[0]), cy: this.Y(p[1]), r: o.r || 5, fill: hollow ? "var(--paper)" : (o.color || "var(--wine)"), stroke: o.color || "var(--wine)", "stroke-width": 2.5, class: "dot" }, g);
+      if (o.tip) this.hover(c, o.tip(p, i));
+    });
+    return g;
+  }
+  hline(v, o = {}) {
+    S("line", { x1: this.m.l, x2: this.w - this.m.r, y1: this.Y(v), y2: this.Y(v), stroke: o.color || "var(--gold)", "stroke-width": o.width || 2, "stroke-dasharray": o.dash || "6 5" }, this.g);
+    if (o.label) this.text(this.w - this.m.r - 4, this.Y(v) - 8, o.label, { anchor: "end", cls: "anno", color: o.color || "var(--gold-ink)" });
+  }
+  vline(v, o = {}) {
+    S("line", { x1: this.X(v), x2: this.X(v), y1: this.m.t, y2: this.h - this.m.b, stroke: o.color || "var(--ink-32)", "stroke-width": o.width || 1.5, "stroke-dasharray": o.dash || "4 4" }, this.g);
+    if (o.label) this.text(this.X(v) + 6, this.m.t + 14, o.label, { cls: "anno", color: o.color || "var(--ink-50)" });
+  }
+  text(x, y, s, o = {}) {
+    const t = S("text", { x, y, "text-anchor": o.anchor || "start", class: o.cls || "lbl", fill: o.color, "font-size": o.size, "font-weight": o.weight }, this.g);
+    t.textContent = s; return t;
+  }
+  hover(node, html) {
+    if (!this.tip) { this.tip = H("div", { class: "ctip" }); this.el.style.position = "relative"; this.el.appendChild(this.tip); }
+    node.style.cursor = "pointer";
+    node.addEventListener("mouseenter", () => { this.tip.innerHTML = html; this.tip.style.opacity = 1; });
+    node.addEventListener("mousemove", e => { const r = this.el.getBoundingClientRect(); this.tip.style.left = (e.clientX - r.left + 14) + "px"; this.tip.style.top = (e.clientY - r.top - 10) + "px"; });
+    node.addEventListener("mouseleave", () => { this.tip.style.opacity = 0; });
+  }
+  /* a vertical crosshair that reports values of several series */
+  crosshair(xs, report) {
+    const g = S("g", { class: "xh" }, this.svg);
+    const ln = S("line", { y1: this.m.t, y2: this.h - this.m.b, class: "xhl" }, g);
+    const box = H("div", { class: "ctip" }); this.el.style.position = "relative"; this.el.appendChild(box);
+    const ov = S("rect", { x: this.m.l, y: this.m.t, width: this.w - this.m.l - this.m.r, height: this.h - this.m.t - this.m.b, fill: "transparent" }, this.svg);
+    ov.addEventListener("mousemove", e => {
+      const pt = this.svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      const loc = pt.matrixTransform(this.svg.getScreenCTM().inverse());
+      let best = xs[0]; xs.forEach(x => { if (Math.abs(this.X(x) - loc.x) < Math.abs(this.X(best) - loc.x)) best = x; });
+      ln.setAttribute("x1", this.X(best)); ln.setAttribute("x2", this.X(best)); g.style.opacity = 1;
+      box.innerHTML = report(best); box.style.opacity = 1;
+      const r = this.el.getBoundingClientRect();
+      const left = e.clientX - r.left + 16; box.style.left = (left > r.width - 230 ? left - 250 : left) + "px"; box.style.top = (e.clientY - r.top - 20) + "px";
+    });
+    ov.addEventListener("mouseleave", () => { g.style.opacity = 0; box.style.opacity = 0; });
+  }
 }
 
-/* ------------------------------------------------------------- DOT PLOT */
+function ticks(a, b, n) {
+  const span = b - a, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map(s => s * mag).find(s => s >= step0) || mag * 10;
+  const out = []; for (let v = Math.ceil(a / step) * step; v <= b + 1e-9; v += step) out.push(+v.toFixed(10));
+  return out;
+}
 
-function dotPlot(host, opt) {
-  const items = opt.items, w = opt.w || 620, rowH = 26;
-  const s = frame(host, w, items.length * rowH + 14);
-  const labelW = w < 460 ? Math.round(w * 0.34) : 118;
-  const iw = w - labelW - 64;
-  const max = niceMax(Math.max(...items.map(d => d.v)));
-  items.forEach((d, i) => {
-    const y = i * rowH + 14;
-    txt(s, labelW - 10, y + 4, d.c, { anchor: "end", size: 10.5, fill: d.self ? "var(--wine)" : "rgba(23,20,19,0.70)" });
-    s.appendChild(el("line", { x1: labelW, x2: labelW + iw, y1: y, y2: y, stroke: FAINT }));
-    const cx = labelW + d.v / max * iw;
-    s.appendChild(el("line", { x1: labelW, x2: cx, y1: y, y2: y, stroke: d.self ? "var(--wine)" : "rgba(23,20,19,0.22)", "stroke-width": 1.5 }));
-    s.appendChild(el("circle", { cx, cy: y, r: d.self ? 5 : 4, fill: d.self ? "var(--wine)" : "var(--cat-5)" }));
-    txt(s, labelW + iw + 8, y + 4, (opt.fmt || (n => n))(d.v), { size: 10.5, fill: d.self ? "var(--wine)" : "rgba(23,20,19,0.7)" });
-  });
-  return s;
+/* Horizontal bar list rendered in HTML (crisper at distance than SVG text) */
+function barList(el, items, o = {}) {
+  el = typeof el === "string" ? document.querySelector(el) : el;
+  const max = o.max || Math.max(...items.map(i => i.v));
+  el.innerHTML = items.map(i => `
+    <div class="bl-row ${i.self ? "self" : ""}" ${i.tip ? `title="${i.tip}"` : ""}>
+      <div class="bl-k">${i.k}</div>
+      <div class="bl-track"><div class="bl-bar" style="width:${Math.max(0.4, i.v / max * 100)}%;background:${i.c || (i.self ? "var(--wine)" : "var(--ink-32)")}"></div></div>
+      <div class="bl-v">${(o.fmt || (x => x))(i.v, i)}</div>
+    </div>`).join("");
+}
+
+/* Count-up animation for big numbers */
+function countUp(el, to, o = {}) {
+  const d = o.decimals ?? 0, dur = o.dur || 1100, from = o.from || 0, t0 = performance.now();
+  const step = now => {
+    const f = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - f, 3);
+    el.textContent = (o.prefix || "") + (from + (to - from) * e).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }) + (o.suffix || "");
+    if (f < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }

@@ -1,138 +1,80 @@
 # The Research Rupee
 
-An interactive ledger of India's research and development system, built for the
-High-Tech Geopolitics Programme at the Takshashila Institution.
+An interactive dashboard on India's research and development system, built for
+the High-Tech Geopolitics Programme at the Takshashila Institution.
 
-The page sets out what India spends on research, who spends it, what it buys,
-and what a different set of policy choices would buy. The simulator is
-calibrated on published parameters and reproduces the Department of Science and
-Technology's own projections for FY2024-25 and FY2025-26 without being fitted
-to them.
+It is organised as nine tabs, not one long page:
+
+| Tab | What it argues | What you can do |
+|---|---|---|
+| 00 Start | The whole argument on one screen: six findings → five actions | Hover a finding to see which actions follow from it |
+| 01 The Treadmill | Spending quadrupled; intensity barely moved | Two runners (R&D vs GDP); the moving finish line (when 2% arrives at each period's pace); the required-growth widget |
+| 02 Who Pays | The gap is mostly business — but public R&D is low too | Average vs marginal rupee by performer; move India on the intensity map; decompose the gap to any peer |
+| 03 Inside India Inc. | 466 firms, ten names, one automobile group | Tata Motors lens; all 1,000 firms as squares; concentration curve; spending ladder; growth waterfall; the class of FY21; the iceberg; firm explorer |
+| 04 Sector Bets | Research is widespread in the slow sectors; co-funding hits diminishing returns | Momentum vs breadth map; effective number of spenders; one-boardroom stress test; allocate a co-funding budget across sectors for your goals |
+| 05 Price of Research | A rupee of R&D now costs a firm a full rupee | Design a deduction/credit; see cost per ₹100, induced R&D and revenue forgone |
+| 06 Global Mirror | Nobody reached 2% the same way; everyone did it through firms | Race India against China's, Korea's or Israel's pace |
+| 07 Pathways Lab | A stock-and-flow simulator with the 1,000 real firms as agents | 15 levers, 6 route presets, animated run to FY47, Monte Carlo bands, auto-written verdict and recommendations |
+| 08 Findings → Actions | Evidence → findings → recommendations (report a–g + ★ additions) | Hover to trace chains; "guess first" cards that reveal the number after you commit to a guess |
+| 09 Method & Data | Every formula, assumption, limit and source | — |
+
+A **notebook** (top right) records what each reader discovers as they move sliders
+and toggles, with the numbers, and exports it as a draft post.
 
 ## Deploying to GitHub Pages
 
-The site is static. There is no build step, no package manager and no external
-JavaScript dependency. Fonts load from Google Fonts; everything else is local.
-
-```bash
-git init
-git add .
-git commit -m "The Research Rupee"
-git branch -M main
-git remote add origin https://github.com/<user>/<repo>.git
-git push -u origin main
-```
-
-Then in the repository, go to **Settings → Pages**, set **Source** to *Deploy
-from a branch*, branch `main`, folder `/ (root)`, and save. The site appears at
-`https://<user>.github.io/<repo>/` within a minute or two.
-
-A `.nojekyll` file is included so that GitHub serves the `assets/` directory
-unprocessed.
-
-To preview locally, open `index.html` directly in a browser, or run
-`python3 -m http.server` from this directory.
+The site is static: no build step, no dependencies (fonts from Google Fonts).
+Push to GitHub, then **Settings → Pages → Deploy from a branch → `main` / root**.
+`.nojekyll` is included. To preview locally: `python -m http.server` in this folder.
 
 ## Files
 
 | Path | Contents |
 |---|---|
-| `index.html` | All page copy and structure |
-| `assets/css/style.css` | Takshashila design language |
-| `assets/js/data.js` | Every series, with its source and an `est` flag for interpolated years |
-| `assets/js/charts.js` | Dependency-free SVG chart drawing |
-| `assets/js/model.js` | The simulation model, about 200 lines |
-| `assets/js/app.js` | Rendering and control wiring |
+| `index.html` | All copy and structure, one `<section>` per tab |
+| `assets/css/style.css` | Takshashila design language, sized for legibility at distance |
+| `assets/js/data.js` | Every national and international series, each with a source key |
+| `assets/js/firms.js` | The 1,000 listed firms, FY21–FY25 R&D (NSE–PSA report, Annexure Table 7) |
+| `assets/js/charts.js` | Dependency-free SVG plotting kit |
+| `assets/js/model.js` | The simulator: system dynamics + agents + Monte Carlo + narrative rules |
+| `assets/js/app.js` | Tabs, widgets, the Lab, the notebook, the guess-first cards |
+| `assets/js/sectors.js` | Sector statistics from the firm data and the Sector Bets allocation simulator; `SECTOR_JUDGEMENT` holds the editable spillover/strategic scores |
 
-## The model
+## Updating as time passes
 
-Five blocks, each with a published behavioural parameter.
+1. **New DST year.** Add a row to `GERD_SERIES` and a column to `SECTOR_SHARE` in
+   `data.js`. Mark DST projections `proj: true`. The simulator's base (`BASE`) is
+   taken from the first projected year, so it re-anchors automatically.
+2. **New corporate R&D report.** Replace the rows of `firms.js` (format:
+   `[m-cap rank, name, sector index, FY-4 … FY0]`) and update the `CORP` block in
+   `data.js`. Tab 03 and the Lab's agent layer redraw from the new data.
+3. **New country data.** Edit `COUNTRIES` and `COUNTRY_PATHS`.
+4. **New budget or scheme.** Edit `PROGRAMMES` and the `rdi` default in `model.js`.
+5. Change `VINTAGE` at the top of `data.js`. Every source added to `SRC` appears
+   on the Method tab automatically.
 
-**1. Tax price.** The B-index is `(1 − w·t)/(1 − t)`, where `w` is the weighted
-deduction multiple under section 35(2AB) and `t` the corporate tax rate. The
-implied subsidy rate is `1 − B`. On the concessional rate of 25.17%, the three
-Indian regimes give implied subsidies of 50.6% (200%), 26.9% (150%) and zero
-(100%). Method from OECD, *Measuring R&D Tax Support* (2019).
+## The model, briefly
 
-**2. Response and adjustment.** Business R&D responds to the log change in the
-B-index with a user-cost elasticity, default −1.0 in the long run, approached
-by geometric partial adjustment at 10% a year. That pair reproduces the
-short-run elasticity of about −0.1 and the long-run elasticity of about −1.0
-estimated by Bloom, Griffith and Van Reenen (2002). The implied half-life is
-6.6 years. A coverage setting scales the shock down to reflect that only part
-of business R&D qualifies for and claims the deduction.
+- **Public R&D** (central, state, higher education) grows at a set rate.
+- **Listed firms**: the real 1,000 NSE companies. Active firms grow at a trend plus
+  noise; ~1% of small spenders stop each year; non-spenders start with probability
+  3% × participation lever × sector propensity × tax price.
+- **Other business R&D** (unlisted, MNC centres, GCCs) = DST private minus the
+  listed firms, growing at its own rate.
+- **Tax price**: B-index `(1 − w·t − c)/(1 − t)` for profitable firms; `1 − c`
+  for loss-makers. R&D moves towards `(B/B₀)^ε` with 20% annual adjustment.
+- **RDI Scheme**: allocation × share disbursed × additionality α.
+- **Talent**: real spend per researcher can rise 3% a year; 60% of any excess
+  bids up pay ("effective" intensity).
+- **Ideas loop** (optional): knowledge capital above baseline lifts GDP growth.
+- **Uncertainty**: 120 runs with shocks to GDP, growth rates, firms and ε.
 
-**3. Direct support.** Each rupee induces `α` rupees of additional business
-R&D, where `α` is interpolated linearly across the OECD firm-size gradient:
-1.4 below 50 employees, 1.0 at 50–249, 0.4 at 250 and above. Disbursement ramps
-to full effect over three years.
-
-**4. Capital stock.** Perpetual inventory, 15% depreciation, one-year build lag.
-
-**5. Return.** An annual output flow equal to the social rate of return
-(default 55%) applied to the additional R&D capital stock, discounted at 10%
-nominal.
-
-### Constraint diagnostics
-
-The gauge scores four constraints and names whichever binds first.
-
-- **Fiscal room** — extra public R&D in the terminal year as a share of GDP,
-  scored against 0.6%, roughly today's whole public research effort again.
-- **Research workforce** — real spend per full-time researcher against the
-  FY2023-24 level. Strain runs in both directions: money outrunning people, or
-  people outrunning the money to equip them.
-- **Absorption** — sustained real growth in GERD, scored against 15% a year,
-  the pace of China's fastest decade.
-- **Disbursement** — annual direct support against three times the ₹20,000
-  crore allocated to the RDI Scheme for FY2025-26.
-
-## Limits, stated plainly
-
-- Every behavioural parameter is drawn from OECD or United States evidence.
-  None has been estimated on Indian data. There is no public Indian estimate of
-  the user-cost elasticity of business R&D, and one was not invented here.
-- DST widened its survey frame after 2020-21 to cover multinational enterprises
-  and firms outside the older DSIR recognition framework. Part of the measured
-  rise in private R&D is new coverage rather than new spending. The published
-  tables do not quantify the break, so no correction is applied. No series here
-  should be read as continuous across 2020-21.
-- Two different figures for the private share of GERD in 2023-24 appear in
-  circulation from the same DST report — 51.8% and 45.2%, apparently on
-  different definitions of private industry. The higher figure is used, and the
-  discrepancy is flagged on the page.
-- Years between published DST benchmarks are log-linear interpolations and are
-  drawn hollow.
-- Implied nominal GDP is derived from DST's own GERD-to-ratio arithmetic rather
-  than from a separate national accounts series, so the intensity figures are
-  internally consistent with the source but will differ slightly from CSO data.
-- There is no sector detail, no general equilibrium, and no feedback from
-  research output back to GDP. The model is arithmetic, not a forecast.
-- Nothing on the page claims that any observed co-movement is causal.
+The model is a disciplined "what if", not a forecast. Behavioural parameters are
+from OECD/US evidence; no Indian estimate of the user-cost elasticity exists.
 
 ## Sources
 
-Data
-
-- DST, *Research & Development Statistics 2025-26*
-- DST, *R&D Statistics at a Glance 2022-23*
-- PIB and Rajya Sabha replies on R&D investment, July 2026
-- European Commission JRC, *2025 EU Industrial R&D Investment Scoreboard*
-- WIPO, *World Intellectual Property Indicators 2024* and *2025*
-
-Method
-
-- OECD, *Measuring R&D Tax Support* (2019) — B-index
-- OECD, *The Impact of R&D Tax Incentives*, DSTI/CIIE/STP(2022)3
-- Appelt, Galindo-Rueda and González Cabral, *Effectiveness of R&D tax
-  incentives in OECD economies*, CEPR
-- Bloom, Griffith and Van Reenen (2002) — user-cost elasticity
-- Bloom, Schankerman and Van Reenen (2013) — social returns
-- Lucking, Bloom and Van Reenen, *Have R&D Spillovers Changed?*, NBER w24622
-- Fieldhouse and Mertens, *The Social Returns to Public R&D*, NBER w33780
-
-## Corrections
-
-The model is deliberately short and readable so that its assumptions can be
-argued with. Corrections to the data, the calibration or the reasoning are
-welcome.
+DST *R&D Statistics 2025-26*; NSE–PSA *Corporate R&D* (Dec 2026); WIPO GII 2026
+and WIPI 2025; NBS China 2025 communiqué; OECD MSTI and March 2026 release;
+Union Budget 2026-27; OECD *Measuring R&D Tax Support*; Bloom, Griffith & Van
+Reenen (2002). Full list with links on the Method tab.
